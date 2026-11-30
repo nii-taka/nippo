@@ -60,19 +60,23 @@ REGION_PERSONS = {
 EXCLUDE_PERSONS = ['阪岡 直樹', '退)阪岡 直樹', '田牧 光', '小野寺 陽丈', '退)小野寺 陽丈']
 
 _today = datetime.date.today()
-SHIN_CUTOFF = datetime.date(_today.year - 2, _today.month, 1)
+# 2026年12月分から「新規」は契約1年以内（それまでは2年以内）
+SHIN_YEARS = 1 if _today >= datetime.date(2026, 12, 1) else 2
+SHIN_CUTOFF = datetime.date(_today.year - SHIN_YEARS, _today.month, 1)
+# 土日以外の非稼働日（祝日・年末休みなど）
+EXTRA_HOLIDAYS = [datetime.date(2026, 12, d) for d in (28, 29, 30, 31)]
 JUN_HOLIDAYS_PATTERN = {
     6: [6, 7, 13, 14, 20, 21, 27, 28],  # 6月の土日
 }
 
 
 def get_holidays(year, month):
-    """その月の土日リスト"""
+    """その月の非稼働日（土日＋EXTRA_HOLIDAYS）リスト"""
     import calendar
     holidays = []
     for day in range(1, calendar.monthrange(year, month)[1] + 1):
         dt = datetime.date(year, month, day)
-        if dt.weekday() >= 5:
+        if dt.weekday() >= 5 or dt in EXTRA_HOLIDAYS:
             holidays.append(dt)
     return holidays
 
@@ -458,7 +462,7 @@ def process_excel(excel_path):
         today = datetime.date.today()
         expire_map = {}
         for i in range(3):
-            total = (today.year - 2) * 12 + (today.month - 1) + i
+            total = (today.year - SHIN_YEARS) * 12 + (today.month - 1) + i
             y, m = divmod(total, 12)
             m += 1
             expire_map[(y, m)] = f'{y}/{m:02d}'
