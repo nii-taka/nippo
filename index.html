@@ -509,8 +509,11 @@ const RAW = {"data_range": "2026年12月1日 〜 12月9日", "targets": ["井部
 const NO_GOALS = new Set(['北村 翔太', '髙野 良成(仙台)', '川合 信晴']);
 // 東京・仙台で新規の1日目標を個別に決めている担当者（月目標 = 1日目標 × 稼働19日）
 const SHIN_DAILY = {'樋口 正寛': 30, '目黒 大地': 30, '芳賀 誉士弥': 30, '山田 一成': 22, '岩淵 晃大': 14};
+// 総合の1日目標を個別に決めている担当者（月目標 = 1日目標 × 稼働19日）
+const SOGO_DAILY = {'芳賀 誉士弥': 115};
 function withShinDaily(map){
   Object.entries(SHIN_DAILY).forEach(([p,d])=>{ if(map[p]){ map[p]['新規'] = d*19; map[p]['1日新規'] = d; } });
+  Object.entries(SOGO_DAILY).forEach(([p,d])=>{ if(map[p]){ map[p]['総合'] = d*19; map[p]['1日総合'] = d; } });
   return map;
 }
 const DEFAULT_GOALS = {"井部 辰悟": {"総合": 4620, "新規": 570, "1日総合": 220, "1日新規": 30}, "新居 貴弘": {"総合": 3230, "新規": 570, "1日総合": 170, "1日新規": 30}, "園田 奎治": {"総合": 1900, "新規": 570, "1日総合": 100, "1日新規": 30}, "山田 勝生": {"総合": 2470, "新規": 570, "1日総合": 130, "1日新規": 30}, "久保木 奎伍": {"総合": 2470, "新規": 570, "1日総合": 130, "1日新規": 30}, "古谷 将紀": {"総合": 1900, "新規": 570, "1日総合": 100, "1日新規": 30}, "今本 椋介": {"総合": 380, "新規": 380, "1日総合": 20, "1日新規": 20}};
@@ -605,7 +608,7 @@ function switchRegion(region) {
 
 
 // Persistent goals — バージョン管理で古いキャッシュを自動破棄
-const GOALS_VERSION = JSON.stringify([DEFAULT_GOALS, SHIN_DAILY]);
+const GOALS_VERSION = JSON.stringify([DEFAULT_GOALS, SHIN_DAILY, SOGO_DAILY]);
 const storedVersion = localStorage.getItem('nippo_goals_version');
 if(storedVersion !== GOALS_VERSION) {
   [currentRegion, '東京', '仙台'].forEach(r=>localStorage.removeItem('nippo_goals_' + r));
