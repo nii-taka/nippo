@@ -64,7 +64,7 @@ _today = datetime.date.today()
 SHIN_YEARS = 1 if _today >= datetime.date(2026, 12, 1) else 2
 SHIN_CUTOFF = datetime.date(_today.year - SHIN_YEARS, _today.month, 1)
 # 土日以外の非稼働日（祝日・年末休みなど）
-EXTRA_HOLIDAYS = [datetime.date(2026, 12, d) for d in (28, 29, 30, 31)]
+EXTRA_HOLIDAYS = [datetime.date(2026, 12, d) for d in (28, 29, 30, 31)] + [datetime.date(2027, 1, d) for d in (1, 4, 11)]
 JUN_HOLIDAYS_PATTERN = {
     6: [6, 7, 13, 14, 20, 21, 27, 28],  # 6月の土日
 }
